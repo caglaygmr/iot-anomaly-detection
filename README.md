@@ -73,4 +73,4 @@ Veri, model ve log dosyaları depoya dahil değildir; yukarıdaki adımlarla ür
 
 ## Lisans
 
-Bu proje MIT Lisansı ile lisanslanmıştır.
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
