@@ -4,3 +4,6 @@ numpy
 scikit-learn
 joblib
 python-dotenv
+certifi
+PySide6-Essentials
+pyqtgraph

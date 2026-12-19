@@ -4,20 +4,17 @@ Bu proje, IoT termometre sensörlerinden alınan veriler (sıcaklık, nem, batar
 
 ## Özellikler
 
-- **Veri toplama:** MQTT üzerinden gelen JSON verilerini CSV formatında kaydeder (`train_new_topic.py`).
-- **Model eğitimi:** Isolation Forest ile anomali tespit modeli oluşturur (`fit_model.py`).
-- **Canlı izleme:** MQTT akışından gelen veriler üzerinde model + kural tabanlı anomali tespiti (`detect.py`).
+- **Masaüstü uygulaması:** canlı sıcaklık ve nem grafikleri, işaretlenen anomaliler ve anomali listesi (`app.py`).
+- **Kendi sensörünle çalışır:** MQTT bilgilerini girip bağlanman yeterli. TLS desteklenir.
+- **Otomatik öğrenme:** sensörün normal değerlerini kendisi öğrenir ve zamanla günceller; kullanıcının bir şey eğitmesi gerekmez.
 - **Kural tabanlı tespitler:**
   - Sıcaklık, nem, batarya, linkquality ve voltage değerleri için mantıksız aralık kontrolü
   - Ani sıcaklık değişimleri
   - Belirli süre veri gelmeme durumu (timeout)
 
-## Gereksinimler
-
-- Python 3.9+
-- MQTT broker erişimi
-
 ## Kurulum
+
+Python 3.10+ gerekir.
 
 ```bash
 python -m venv venv
@@ -25,51 +22,52 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Yapılandırma
-
-Broker adresi, kullanıcı adı, parola ve topic bilgileri kodda tutulmaz; `.env` dosyasından okunur:
-
-```bash
-cp .env.example .env
-```
-
-Ardından `.env` dosyasını kendi bilgilerinle doldur. Bu dosya `.gitignore` içindedir, GitHub'a gönderilmez. Özel karakter içeren parolaları tek tırnak içine yaz.
-
 ## Kullanım
 
-### 1. Veri toplama
-
 ```bash
-python train_new_topic.py
+python app.py
 ```
 
-Gelen sıcaklık, nem ve linkquality değerleri `train_newtopic.csv` dosyasına kaydedilir. Örnek mesaj:
+1. Sunucu (broker) adresini, portu, gerekiyorsa kullanıcı adı ve parolayı, ardından sensörün yayınını (topic) gir.
+2. **Bağlan**'a bas. Ölçümler canlı grafikte görünür, sorunlar kırmızı işaretlenir ve listelenir.
+
+Uygulama ilk 200 ölçümle sensörü tanır; bu sırada yalnızca belirgin sorunlarda uyarır ve ortamın normal durumda olması önemlidir. Sonrasında ölçüm sayısı iki katına çıktıkça kendini yeniler. Farklı bir sensöre bağlanınca onu ayrıca öğrenir.
+
+Sensör mesajları JSON olmalı ve `temperature` veya `humidity` alanı içermelidir (Zigbee2MQTT bu biçimi kullanır).
+
+Bağlantı bilgileri kodda tutulmaz; `.gitignore` içindeki `.env` dosyasına yazılır. Elle doldurmak için `.env.example` dosyasını `.env` olarak kopyala.
+
+### Çift tıklanan uygulama oluşturma
+
+```bash
+pip install -r requirements-dev.txt
+python build_app.py
+```
+
+Uygulama `dist/` klasöründe oluşur. Paketlenmiş uygulama ayar, veri ve modelini macOS'te `~/Library/Application Support/IoT Anomali`, Windows'ta `%APPDATA%\IoT Anomali` klasöründe tutar.
+
+### Terminalden kullanım
+
+```bash
+python train_new_topic.py   # eğitim verisi topla
+python fit_model.py         # modeli eğit
+python detect.py            # canlı tespit
+```
+
+Örnek mesaj:
 
 ```json
-{
-  "humidity": 34.5,
-  "linkquality": 236,
-  "temperature": 25.3
-}
+{"temperature": 25.3, "humidity": 34.5, "linkquality": 236}
 ```
 
-### 2. Model eğitimi
+Cihaz adı mesajdaki `device`, `mac` veya `sensor_id` alanından, yoksa topic'in son parçasından alınır. Veri, model ve log dosyaları depoya dahil değildir.
+
+## Testler
 
 ```bash
-python fit_model.py
+pip install -r requirements-dev.txt
+pytest
 ```
-
-`model.pkl` dosyası oluşturulur. Bariz hatalı veriler eğitimden otomatik olarak çıkarılır.
-
-### 3. Canlı anomali tespiti
-
-```bash
-python detect.py
-```
-
-Sonuçlar terminalde anlık görüntülenir. Anomaliler `anomalies_log.csv`, normal veriler `normals_log.csv` dosyasına kaydedilir.
-
-Veri, model ve log dosyaları depoya dahil değildir; yukarıdaki adımlarla üretilir.
 
 ## Lisans
 

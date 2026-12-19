@@ -7,6 +7,7 @@
 *.csv
 *.pkl
 features.txt
+sensors/
 
 # Python
 venv/
@@ -16,3 +17,10 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Uygulama paketi
+build/
+dist/
+*.spec
+.pytest_cache/
+*.tmp
