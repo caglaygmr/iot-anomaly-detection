@@ -1,6 +1,6 @@
 # ornek_cikarma_mqtt.py
 # Amaç: Yeni server/topic’ten gelen termometre verilerini CSV’ye örnek (training) olarak kaydetmek.
-# Not: Topic/broker bilgilerini aşağıda kolayca değiştirebilirsin.
+# Not: Topic/broker bilgileri .env dosyasından okunur (bkz. .env.example).
 
 import csv
 import json
@@ -10,17 +10,9 @@ from typing import Optional
 
 import paho.mqtt.client as mqtt
 
+from config import BROKER_HOST, BROKER_PORT, PASSWORD, TOPICS, USERNAME
+
 # --- K O N F I G ---
-BROKER_HOST = "localhost"     # <- yeni server IP/host
-BROKER_PORT = 1883           # <- port
-USERNAME    = "kullanici"    # örn: "cagla"  (yoksa None bırak)
-PASSWORD    =  "REDACTED"      # örn: "sifre"  (yoksa None bırak)
-
-# İstediğin kadar topic ekleyebilirsin; scripti açıp burayı değiştireceksin demiştin:
-TOPICS = [
-    "zigbee2mqtt/cihaz/cihaz/#",        # <- yeni topic(ler)
-]
-
 OUT_CSV   = "train_newtopic.csv"
 HEADERS   = ["timestamp", "topic", "device", "temperature", "humidity", "linkquality"]
 
@@ -65,7 +57,7 @@ csv_file, csv_writer = ensure_csv_header(OUT_CSV)
 
 
 # --- MQTT callback'leri ---
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties):
     if rc == 0:
         print("[✅] MQTT broker'a bağlandı.")
         for t in TOPICS:
@@ -119,7 +111,7 @@ def on_message(client, userdata, msg):
 
 
 def main():
-    client = mqtt.Client(protocol=mqtt.MQTTv311)
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv311)
     if USERNAME and PASSWORD:
         client.username_pw_set(USERNAME, PASSWORD)
 

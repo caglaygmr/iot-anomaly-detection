@@ -1,0 +1,18 @@
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Toplanan veriler ve üretilen dosyalar (cihaz kimlikleri içerir)
+*.csv
+*.pkl
+features.txt
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

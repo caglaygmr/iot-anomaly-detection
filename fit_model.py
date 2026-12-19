@@ -18,7 +18,7 @@ MODEL_OUT = "model.pkl"
 FEATURES_OUT = "features.txt"
 WIN = 60  # rolling window length (rows) per device; tune to your sampling rate
 
-df = pd.read_csv(CSV, parse_dates=["timestamp"], infer_datetime_format=True)
+df = pd.read_csv(CSV, parse_dates=["timestamp"])
 if df.empty:
     raise SystemExit("Training CSV is empty. Aborting.")
 
@@ -56,7 +56,7 @@ def build_features(g: pd.DataFrame) -> pd.DataFrame:
         g[f"{col}_roll_std"]  = g[col].rolling(WIN, min_periods=1).std().fillna(0)
     return g
 
-df_feat = df.groupby(dev_col, group_keys=False).apply(build_features)
+df_feat = pd.concat([build_features(g) for _, g in df.groupby(dev_col)])
 
 # Hard-rule mask to avoid training on impossible data
 def rule_flags(row):

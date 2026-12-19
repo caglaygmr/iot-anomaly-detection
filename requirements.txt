@@ -1,4 +1,6 @@
-paho-mqtt
+paho-mqtt>=2.0
 pandas
+numpy
 scikit-learn
 joblib
+python-dotenv

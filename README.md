@@ -3,7 +3,8 @@
 Bu proje, IoT termometre sensörlerinden alınan veriler (sıcaklık, nem, batarya, linkquality, voltage) üzerinde **Isolation Forest** algoritması ve ek kural tabanlı kontroller ile **anomali tespiti** yapar.
 
 ## Özellikler
-- **Veri toplama:** MQTT üzerinden gelen JSON verilerini CSV formatında kaydeder.
+
+- **Veri toplama:** MQTT üzerinden gelen JSON verilerini CSV formatında kaydeder (`train_new_topic.py`).
 - **Model eğitimi:** Isolation Forest ile anomali tespit modeli oluşturur (`fit_model.py`).
 - **Canlı izleme:** MQTT akışından gelen veriler üzerinde model + kural tabanlı anomali tespiti (`detect.py`).
 - **Kural tabanlı tespitler:**
@@ -12,53 +13,64 @@ Bu proje, IoT termometre sensörlerinden alınan veriler (sıcaklık, nem, batar
   - Belirli süre veri gelmeme durumu (timeout)
 
 ## Gereksinimler
-- Python 3.8+
+
+- Python 3.9+
 - MQTT broker erişimi
-- Aşağıdaki Python paketleri:
-  ```bash
-  pip install pandas numpy scikit-learn paho-mqtt joblib
-  '' 
 
+## Kurulum
 
-  📋 Kullanım
-  
-1️⃣ Sanal Ortam Oluşturma ve Bağımlılıkları Yükleme
-
+```bash
 python -m venv venv
-source venv/bin/activate  # macOS / Linux
-venv\Scripts\activate     # Windows
-
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-2️⃣ Veri Toplama
+## Yapılandırma
 
+Broker adresi, kullanıcı adı, parola ve topic bilgileri kodda tutulmaz; `.env` dosyasından okunur:
+
+```bash
+cp .env.example .env
+```
+
+Ardından `.env` dosyasını kendi bilgilerinle doldur. Bu dosya `.gitignore` içindedir, GitHub'a gönderilmez. Özel karakter içeren parolaları tek tırnak içine yaz.
+
+## Kullanım
+
+### 1. Veri toplama
+
+```bash
 python train_new_topic.py
-	
- •	MQTT’den gelen veriler train_newtopic.csv dosyasına kaydedilir.
-	•	JSON veri formatı örneği:
- {
-  "battery": 92,
+```
+
+Gelen sıcaklık, nem ve linkquality değerleri `train_newtopic.csv` dosyasına kaydedilir. Örnek mesaj:
+
+```json
+{
   "humidity": 34.5,
   "linkquality": 236,
-  "temperature": 25.3,
-  "voltage": 2900
+  "temperature": 25.3
 }
+```
 
-3️⃣ Model Eğitimi
+### 2. Model eğitimi
 
+```bash
 python fit_model.py
+```
 
- •	model.pkl dosyası oluşturulur.
-	•	Eğitim sırasında bariz hatalı veriler otomatik olarak hariç tutulur.
- 
- 4️⃣ Canlı Anomali Tespiti
+`model.pkl` dosyası oluşturulur. Bariz hatalı veriler eğitimden otomatik olarak çıkarılır.
 
- python detect.py
- 
-  •	Terminalde anomali tespitleri anlık görüntülenir.
-	•	Anomaliler anomalies_log.csv dosyasına kaydedilir.
-	•	Normal veriler normals_log.csv dosyasına kaydedilir.
- 
- 📜 Lisans
+### 3. Canlı anomali tespiti
+
+```bash
+python detect.py
+```
+
+Sonuçlar terminalde anlık görüntülenir. Anomaliler `anomalies_log.csv`, normal veriler `normals_log.csv` dosyasına kaydedilir.
+
+Veri, model ve log dosyaları depoya dahil değildir; yukarıdaki adımlarla üretilir.
+
+## Lisans
 
 Bu proje MIT Lisansı ile lisanslanmıştır.

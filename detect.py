@@ -8,19 +8,16 @@ import time
 import math
 from collections import defaultdict, deque
 from datetime import datetime, timezone
+from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 import paho.mqtt.client as mqtt
 
-# --- CONFIG ---
-BROKER_HOST = "localhost"
-BROKER_PORT = 1883
-USERNAME    = "kullanici"
-PASSWORD    = "REDACTED"
-TOPICS      = ["zigbee2mqtt/cihaz/cihaz/#"]
+from config import BROKER_HOST, BROKER_PORT, PASSWORD, TOPICS, USERNAME
 
+# --- CONFIG ---
 MODEL_PATH  = "model.pkl"
 ANOMALY_LOG = "anomalies_log.csv"
 NORMAL_LOG  = "normals_log.csv"
@@ -117,7 +114,7 @@ def hard_rule_reasons(row: dict, feat: dict) -> list:
 
     return reasons
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties):
     if rc == 0:
         print("[✅] Connected")
         for t in TOPICS:
@@ -233,7 +230,7 @@ def main():
     t = threading.Thread(target=watchdog_loop, daemon=True)
     t.start()
 
-    client = mqtt.Client()
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     if USERNAME and PASSWORD:
         client.username_pw_set(USERNAME, PASSWORD)
     client.on_connect = on_connect
