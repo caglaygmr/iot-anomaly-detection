@@ -1,3 +1,4 @@
+import gc
 import os
 import time
 
@@ -7,6 +8,14 @@ from fake_sensor import FakeSensor
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 gui = pytest.importorskip("iot_anomaly.gui")
+
+
+def destroy(window):
+    """Pencereyi ana iş parçacığında yok eder; yoksa çöp toplayıcı bunu başka bir iş parçacığında yapıp Qt'yi çökertebilir."""
+    import shiboken6
+    window.close()
+    shiboken6.delete(window)
+    gc.collect()
 
 
 @pytest.fixture
@@ -20,7 +29,7 @@ def window(tmp_path, monkeypatch):
     w = gui.MainWindow()
     w.app = app
     yield w
-    w.close()
+    destroy(w)
 
 
 def wait(window, condition, seconds=15):
@@ -90,4 +99,4 @@ def test_saved_settings_are_prefilled(window):
     gui.cfg.save_settings(gui.cfg.Settings("h", 8883, "u", "p", ["a", "b"], True))
     again = gui.MainWindow()
     assert again.connect_page.value() == gui.cfg.load_settings()
-    again.close()
+    destroy(again)

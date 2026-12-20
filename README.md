@@ -12,7 +12,13 @@ Bu proje, IoT termometre sensörlerinden alınan veriler (sıcaklık, nem, batar
   - Ani sıcaklık değişimleri
   - Belirli süre veri gelmeme durumu (timeout)
 
-## Kurulum
+## İndir (Mac)
+
+[**IoT Anomali'yi indir**](https://github.com/caglaygmr/iot-anomaly-detection/releases/latest): Apple Silicon (M1 ve üstü) işlemcili, macOS 12.3 veya daha yeni Mac'ler için. Python kurmak gerekmez.
+
+Uygulama Apple tarafından onaylanmadığı için ilk açılışta uyarı çıkar. **Sistem Ayarları → Gizlilik ve Güvenlik** bölümünden **Yine de Aç**'a basman yeterlidir.
+
+## Kaynak koddan kurulum
 
 Python 3.10+ gerekir.
 
